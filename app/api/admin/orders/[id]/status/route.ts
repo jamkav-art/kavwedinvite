@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { OrderStatus } from '@/types/database.types'
+import { ADMIN_COOKIE_NAME, computeAdminToken } from '@/lib/admin-auth'
 
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Only a signed-in admin may change an order's status.
+    const secret = process.env.ADMIN_SECRET
+    const cookieToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value
+    if (!secret || !cookieToken || cookieToken !== (await computeAdminToken(secret))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const { id } = await params
     const { status } = (await request.json()) as { status: OrderStatus }
 
