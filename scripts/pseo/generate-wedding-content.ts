@@ -45,7 +45,8 @@ const CONFIG = {
     process.env.NEXT_PUBLIC_SITE_URL || "https://wedinviter.wasleen.com",
   MIN_QUALITY_SCORE: QUALITY_THRESHOLD, // 75
   MAX_RETRIES: 2,
-  DEEPSEEK_MODEL: "deepseek-chat",
+  // "deepseek-chat" was retired by DeepSeek on 2026-07-24
+  DEEPSEEK_MODEL: "deepseek-flash",
   MAX_TOKENS: 8000,
   TEMPERATURE: 0.7,
   GENERATION_TIMEOUT_MS: 120_000, // 2 minutes
@@ -58,6 +59,9 @@ const requiredEnvVars = [
   "DEEPSEEK_API_KEY",
   "VERCEL_REVALIDATE_SECRET",
 ];
+
+// Last DeepSeek failure, kept so the real reason is saved in generation_logs
+let lastDeepSeekError = "unknown error";
 
 for (const envVar of requiredEnvVars) {
   if (!process.env[envVar]) {
@@ -95,7 +99,7 @@ async function generateWeddingContent(
     );
 
     const response = await fetch(
-      "https://api.deepseek.com/v1/chat/completions",
+      "https://api.deepseek.com/chat/completions",
       {
         method: "POST",
         headers: {
@@ -117,6 +121,8 @@ async function generateWeddingContent(
           ],
           max_tokens: CONFIG.MAX_TOKENS,
           temperature: CONFIG.TEMPERATURE,
+          // Plain answer mode, as the old model behaved (thinking is on by default now)
+          thinking: { type: "disabled" },
           response_format: { type: "json_object" },
         }),
         signal: controller.signal,
@@ -128,6 +134,7 @@ async function generateWeddingContent(
     if (!response.ok) {
       const error = await response.text();
       console.error(`❌ DeepSeek API error (${response.status}): ${error}`);
+      lastDeepSeekError = `HTTP ${response.status}: ${error.slice(0, 300)}`;
       return null;
     }
 
@@ -140,6 +147,7 @@ async function generateWeddingContent(
     // Validate basic structure
     if (!content.title || !content.h1 || !content.meta_description) {
       console.error("❌ Generated content missing required SEO fields");
+      lastDeepSeekError = "Generated content missing required SEO fields";
       return null;
     }
 
@@ -147,8 +155,10 @@ async function generateWeddingContent(
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
       console.error("❌ DeepSeek API request timed out");
+      lastDeepSeekError = "Request timed out";
     } else {
       console.error(`❌ Error generating content: ${error}`);
+      lastDeepSeekError = String(error).slice(0, 300);
     }
     return null;
   }
@@ -253,7 +263,7 @@ async function processQueueItem(
     await logGeneration({
       queueId: item.queue_id,
       status: "failed",
-      errorMessage: "DeepSeek API returned null or failed",
+      errorMessage: `DeepSeek API failed: ${lastDeepSeekError}`,
       generationTime: Math.round((Date.now() - startTime) / 1000),
     });
 
@@ -265,7 +275,10 @@ async function processQueueItem(
       return processQueueItem(item, attempt + 1);
     }
 
-    await markAsFailed(item.queue_id, "DeepSeek API failed after retries");
+    await markAsFailed(
+      item.queue_id,
+      `DeepSeek API failed after retries: ${lastDeepSeekError}`,
+    );
     return false;
   }
 
@@ -440,7 +453,7 @@ async function processQueueItemWithFeedback(
     await logGeneration({
       queueId: item.queue_id,
       status: "failed",
-      errorMessage: "DeepSeek API failed on retry",
+      errorMessage: `DeepSeek API failed on retry: ${lastDeepSeekError}`,
       generationTime: Math.round((Date.now() - startTime) / 1000),
     });
 
@@ -452,7 +465,10 @@ async function processQueueItemWithFeedback(
       return processQueueItemWithFeedback(item, attempt + 1, feedback);
     }
 
-    await markAsFailed(item.queue_id, "DeepSeek API failed after retries");
+    await markAsFailed(
+      item.queue_id,
+      `DeepSeek API failed after retries: ${lastDeepSeekError}`,
+    );
     return false;
   }
 
