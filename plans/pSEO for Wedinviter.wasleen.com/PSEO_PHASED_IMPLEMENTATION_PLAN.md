@@ -8,7 +8,7 @@
 **Engine**: Next.js 16 App Router + Supabase + DeepSeek AI + GitHub Actions
 **Target**: 20 pages/day, 1 page generated + published every hour (4h maintenance window)
 **Queue Capacity**: 50,000+ keyword-location combinations
-**DeepSeek API Key**: `sk-c3b70b23a599435982baa4907a1d31a0`
+**DeepSeek API Key**: `<stored-in-GitHub-Secrets-never-in-files>`
 
 ---
 
@@ -89,7 +89,7 @@ New vars needed for `.env.local`:
 
 ```bash
 # pSEO System
-DEEPSEEK_API_KEY=sk-c3b70b23a599435982baa4907a1d31a0
+DEEPSEEK_API_KEY=<stored-in-GitHub-Secrets-never-in-files>
 VERCEL_REVALIDATE_SECRET=<generate_random_32char_base64>
 NEXT_PUBLIC_SITE_URL=https://wedinviter.wasleen.com
 DAILY_GENERATION_LIMIT=20
@@ -858,7 +858,7 @@ jobs:
 | --------------------------- | ------------------------------------------ |
 | `SUPABASE_URL`              | `https://lmfpgmnsrhjrpzzedsjk.supabase.co` |
 | `SUPABASE_SERVICE_ROLE_KEY` | (from `.env.local`)                        |
-| `DEEPSEEK_API_KEY`          | `sk-c3b70b23a599435982baa4907a1d31a0`      |
+| `DEEPSEEK_API_KEY`          | `<stored-in-GitHub-Secrets-never-in-files>`      |
 | `VERCEL_REVALIDATE_SECRET`  | (generate random 32-char base64)           |
 | `NEXT_PUBLIC_SITE_URL`      | `https://wedinviter.wasleen.com`           |
 
@@ -889,7 +889,7 @@ npm install -D tsx
 npm install @supabase/supabase-js    # Already installed
 
 # Step 2: Add env vars to .env.local
-echo "DEEPSEEK_API_KEY=sk-c3b70b23a599435982baa4907a1d31a0" >> .env.local
+echo "DEEPSEEK_API_KEY=<stored-in-GitHub-Secrets-never-in-files>" >> .env.local
 echo "VERCEL_REVALIDATE_SECRET=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64'))")" >> .env.local
 echo "DAILY_GENERATION_LIMIT=20" >> .env.local
 
