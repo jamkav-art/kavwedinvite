@@ -1,0 +1,1137 @@
+/* Nilavilakku: a dark room, one brass lamp, and the light it gives. */
+
+.root {
+  --nv-black: #120b06;
+  --nv-teak: #2b1a0c;
+  --nv-brass: #c99a3f;
+  --nv-brass-light: #ecd08a;
+  --nv-flame: #ffb347;
+  --nv-cream: #fbf4e3;
+  --nv-kumkum: #8a2318;
+  --nv-glow: 0;
+  --nv-offset: var(--preview-offset, 0px);
+
+  position: relative;
+  background: var(--nv-black);
+  color: var(--nv-cream);
+  font-family: var(--nv-font-body), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+.display {
+  font-family: var(--nv-font-display), "Times New Roman", serif;
+  font-weight: 400;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── 1. Opening: the lamp ─────────────────────────────────────────────── */
+
+.opening {
+  position: relative;
+  height: calc(100svh - var(--nv-offset));
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse 80% 46% at 50% 64%,
+      rgb(255 179 71 / calc(var(--nv-glow) * 0.34)) 0%,
+      rgb(190 80 30 / calc(var(--nv-glow) * 0.16)) 38%,
+      transparent 72%
+    ),
+    radial-gradient(ellipse 120% 70% at 50% 110%, #22130a 0%, transparent 70%),
+    var(--nv-black);
+  transition: background 1.2s ease;
+}
+
+.lampCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.openingText {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: clamp(18px, 5svh, 64px) 24px 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.step {
+  opacity: 0;
+}
+
+.blessing {
+  margin: 0;
+  font-size: clamp(17px, 4.6vw, 22px);
+  font-weight: 700;
+  color: var(--nv-brass-light);
+  letter-spacing: 0.04em;
+}
+
+.names {
+  margin: clamp(10px, 2.2svh, 22px) 0 0;
+  /* Sized to the screen, then shrunk if a name is long so it stays on one line */
+  font-size: min(
+    clamp(36px, min(13.5vw, 7.2svh), 92px),
+    calc((100vw - 48px) / (var(--nv-chars, 8) * 0.6))
+  );
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  color: var(--nv-cream);
+  text-shadow:
+    0 0 38px rgb(255 179 71 / 0.38),
+    0 2px 0 rgb(0 0 0 / 0.35);
+}
+
+.name {
+  display: block;
+  white-space: nowrap;
+}
+
+.and {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: clamp(4px, 1svh, 10px) 0;
+  font-size: 12px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  text-indent: 0.42em;
+  color: var(--nv-brass);
+  text-shadow: none;
+}
+
+.and::before,
+.and::after {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--nv-brass));
+}
+
+.and::after {
+  transform: scaleX(-1);
+}
+
+.date {
+  margin: clamp(12px, 2.4svh, 22px) 0 0;
+  font-size: clamp(13px, 3.6vw, 16px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--nv-cream);
+}
+
+.place {
+  margin: 6px 0 0;
+  font-size: clamp(13px, 3.6vw, 16px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--nv-brass);
+}
+
+.openingFoot {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: clamp(10px, 2.2svh, 26px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.invite {
+  position: absolute;
+  z-index: 2;
+  top: 20%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  font-size: clamp(24px, 6.6vw, 34px);
+  line-height: 1.3;
+  color: rgb(251 244 227 / 0.9);
+  pointer-events: none;
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease;
+}
+
+.inviteGone {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.wickDots {
+  display: flex;
+  gap: 9px;
+}
+
+.wickDot {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid var(--nv-brass);
+  transition:
+    background 0.6s ease,
+    box-shadow 0.6s ease;
+}
+
+.wickDotLit {
+  background: var(--nv-flame);
+  box-shadow: 0 0 10px 2px rgb(255 179 71 / 0.7);
+}
+
+.skip {
+  pointer-events: auto;
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: rgb(251 244 227 / 0.5);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.skip:hover,
+.skip:focus-visible {
+  color: var(--nv-cream);
+}
+
+.scrollCue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-indent: 0.32em;
+  color: var(--nv-brass-light);
+}
+
+.scrollCue::after {
+  content: "";
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(var(--nv-brass-light), transparent);
+  animation: nvThread 2.2s ease-in-out infinite;
+  transform-origin: top;
+}
+
+@keyframes nvThread {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  40% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* Flat lamp for devices that cannot draw 3D */
+.flatLamp {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 14%;
+  width: min(78vw, 340px);
+  transform: translateX(-50%);
+}
+
+.flatFlame {
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.flatWick {
+  cursor: pointer;
+}
+
+/* ── Shared section furniture ─────────────────────────────────────────── */
+
+.section {
+  position: relative;
+  padding: clamp(64px, 12vw, 120px) 24px;
+}
+
+.inner {
+  width: min(100%, 620px);
+  margin: 0 auto;
+}
+
+.wide {
+  width: min(100%, 980px);
+  margin: 0 auto;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 clamp(26px, 6vw, 44px);
+  text-align: center;
+}
+
+.eyebrowNative {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--nv-brass);
+}
+
+.eyebrowLatin {
+  font-size: 12px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+.eyebrowDot {
+  width: 5px;
+  height: 5px;
+  align-self: center;
+  transform: rotate(45deg);
+  background: var(--nv-kumkum);
+}
+
+/* Cream sections are the cloth: kasavu with its gold border */
+.cream {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgb(43 26 12 / 0.018) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(43 26 12 / 0.018) 0 1px,
+      transparent 1px 3px
+    ),
+    var(--nv-cream);
+  color: var(--nv-teak);
+}
+
+.cream .eyebrowNative {
+  color: var(--nv-kumkum);
+}
+
+.cream .eyebrowDot {
+  background: var(--nv-brass);
+}
+
+.kasavu {
+  display: block;
+  height: 26px;
+  background:
+    repeating-linear-gradient(
+        90deg,
+        rgb(18 11 6 / 0.16) 0 1px,
+        transparent 1px 3px
+      )
+      0 0 / 100% 12px no-repeat,
+    linear-gradient(
+        90deg,
+        #b0802a,
+        #ecd08a 22%,
+        #c99a3f 48%,
+        #f2dc9c 70%,
+        #b0802a
+      )
+      0 0 / 100% 12px no-repeat,
+    linear-gradient(var(--nv-brass), var(--nv-brass)) 0 16px / 100% 3px no-repeat,
+    linear-gradient(var(--nv-brass), var(--nv-brass)) 0 23px / 100% 1px no-repeat,
+    var(--nv-cream);
+}
+
+.kasavuFlip {
+  transform: scaleY(-1);
+}
+
+/* ── 3 and 4. The invitation and the voice ────────────────────────────── */
+
+.message {
+  margin: 0;
+  font-size: clamp(22px, 5.6vw, 30px);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--nv-teak);
+}
+
+.signature {
+  margin: 26px 0 0;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--nv-kumkum);
+}
+
+.voice {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: clamp(40px, 9vw, 64px) auto 0;
+  padding: 16px 22px 16px 16px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid rgb(201 154 63 / 0.55);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.5);
+}
+
+.voiceButton {
+  position: relative;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f2dc9c, #c99a3f 55%, #946a1f);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    0 6px 18px rgb(138 35 24 / 0.22);
+  color: var(--nv-black);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.voiceButton:active {
+  transform: scale(0.95);
+}
+
+.voiceButton:disabled {
+  cursor: default;
+  filter: saturate(0.6);
+}
+
+.voiceRing {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.voiceIcon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+}
+
+.voiceText {
+  min-width: 0;
+}
+
+.voiceTitle {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+  color: var(--nv-teak);
+}
+
+.voiceSub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: rgb(43 26 12 / 0.66);
+}
+
+.countdown {
+  margin: clamp(44px, 10vw, 72px) 0 0;
+  text-align: center;
+}
+
+.countNumber {
+  display: block;
+  font-size: clamp(64px, 20vw, 112px);
+  line-height: 0.95;
+  color: var(--nv-kumkum);
+}
+
+.countLabel {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--nv-teak);
+}
+
+/* ── 5. Photographs: niches that light up ─────────────────────────────── */
+
+.teak {
+  background:
+    radial-gradient(ellipse 90% 40% at 50% 0%, rgb(255 179 71 / 0.1), transparent 70%),
+    linear-gradient(var(--nv-teak), var(--nv-black));
+}
+
+.niches {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.niche {
+  position: relative;
+  width: 72%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  color: inherit;
+  font: inherit;
+}
+
+.niche:nth-child(even) {
+  align-self: flex-end;
+  width: 62%;
+  margin-top: -16%;
+}
+
+.niche:nth-child(odd):not(:first-child) {
+  margin-top: -6%;
+}
+
+.nicheFlame {
+  display: block;
+  width: 10px;
+  height: 16px;
+  margin: 0 auto 10px;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: radial-gradient(ellipse at 50% 75%, #fff3d0 0%, var(--nv-flame) 45%, #d8621a 100%);
+  box-shadow: 0 0 16px 4px rgb(255 179 71 / 0.55);
+}
+
+.nicheFrame {
+  display: block;
+  padding: 5px;
+  border-radius: 50% 50% 6px 6px / 34% 34% 6px 6px;
+  background: linear-gradient(160deg, #ecd08a, #946a1f 45%, #c99a3f 70%, #6e4d14);
+  box-shadow: 0 30px 50px -20px rgb(0 0 0 / 0.8);
+}
+
+.nicheImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 50% 50% 3px 3px / 34% 34% 3px 3px;
+  background: var(--nv-black);
+}
+
+.nichePlaceholder {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding-bottom: 22%;
+  border-radius: 50% 50% 3px 3px / 34% 34% 3px 3px;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 30%, rgb(255 179 71 / 0.28), transparent 70%),
+    linear-gradient(#3a2412, #1a0f07);
+  font-size: 12px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgb(236 208 138 / 0.8);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(10 6 3 / 0.94);
+  cursor: zoom-out;
+}
+
+.lightboxImage {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 4px;
+  box-shadow: 0 0 80px rgb(255 179 71 / 0.18);
+}
+
+.lightboxClose {
+  position: absolute;
+  top: calc(14px + var(--nv-offset));
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(201 154 63 / 0.6);
+  border-radius: 50%;
+  background: rgb(18 11 6 / 0.7);
+  color: var(--nv-cream);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ── 6. The film ──────────────────────────────────────────────────────── */
+
+.film {
+  padding-top: 0;
+  background: var(--nv-black);
+}
+
+.filmFrame {
+  position: relative;
+  padding: 6px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #ecd08a, #946a1f 45%, #c99a3f 70%, #6e4d14);
+  box-shadow: 0 0 90px rgb(255 179 71 / 0.14);
+}
+
+.filmVideo,
+.filmPlaceholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: #0b0704;
+}
+
+.filmPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: rgb(251 244 227 / 0.7);
+  background:
+    radial-gradient(ellipse 60% 60% at 50% 50%, rgb(255 179 71 / 0.16), transparent 70%),
+    #0b0704;
+}
+
+.filmPlay {
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--nv-brass);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--nv-brass-light);
+}
+
+/* ── 7. The ceremonies: a thread with a flame for each ────────────────── */
+
+.thread {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 34px;
+  list-style: none;
+}
+
+.thread::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--nv-brass) 0 6px,
+    rgb(201 154 63 / 0.35) 6px 10px
+  );
+}
+
+.event {
+  position: relative;
+  padding: 0 0 clamp(38px, 9vw, 56px);
+}
+
+.event:last-child {
+  padding-bottom: 0;
+}
+
+.event::before {
+  content: "";
+  position: absolute;
+  left: -34px;
+  top: 6px;
+  width: 14px;
+  height: 22px;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: radial-gradient(ellipse at 50% 75%, #fff3d0 0%, var(--nv-flame) 45%, var(--nv-kumkum) 100%);
+  box-shadow: 0 0 0 5px var(--nv-cream);
+}
+
+.eventTop {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.eventDay {
+  font-size: clamp(58px, 17vw, 84px);
+  line-height: 0.82;
+  color: var(--nv-kumkum);
+}
+
+.eventWhen {
+  padding-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.eventName {
+  margin: 16px 0 0;
+  font-size: clamp(26px, 7vw, 34px);
+  line-height: 1.15;
+  color: var(--nv-teak);
+}
+
+.eventVenue {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgb(43 26 12 / 0.82);
+}
+
+.eventTime {
+  color: var(--nv-kumkum);
+  font-weight: 700;
+}
+
+.eventActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.textButton {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgb(138 35 24 / 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nv-kumkum);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.textButton:hover,
+.textButton:focus-visible {
+  background: var(--nv-kumkum);
+  color: var(--nv-cream);
+}
+
+/* ── 8. Reply and wishes ──────────────────────────────────────────────── */
+
+.rsvp {
+  background:
+    radial-gradient(ellipse 90% 34% at 50% 0%, rgb(255 179 71 / 0.1), transparent 70%),
+    var(--nv-black);
+}
+
+.rsvpTitle {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: clamp(30px, 8.4vw, 44px);
+  line-height: 1.12;
+  color: var(--nv-cream);
+}
+
+.rsvpLead {
+  margin: 0 0 30px;
+  text-align: center;
+  color: rgb(251 244 227 / 0.72);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.choice {
+  appearance: none;
+  min-height: 78px;
+  padding: 12px 10px;
+  border: 1px solid rgb(201 154 63 / 0.5);
+  border-radius: 6px;
+  background: rgb(43 26 12 / 0.55);
+  color: var(--nv-cream);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.choiceOn {
+  border-color: var(--nv-flame);
+  background: rgb(255 179 71 / 0.14);
+  box-shadow: 0 0 34px rgb(255 179 71 / 0.22);
+}
+
+.choiceMain {
+  display: block;
+  font-size: 19px;
+  color: var(--nv-brass-light);
+}
+
+.field {
+  display: block;
+  margin-top: 22px;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--nv-brass);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid rgb(201 154 63 / 0.5);
+  border-radius: 0;
+  background: transparent;
+  color: var(--nv-cream);
+  font: inherit;
+  font-size: 18px;
+  outline: none;
+}
+
+.textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.input:focus,
+.textarea:focus {
+  border-bottom-color: var(--nv-flame);
+  box-shadow: 0 1px 0 var(--nv-flame);
+}
+
+.guests {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.guestButton {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(201 154 63 / 0.5);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nv-brass-light);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guestCount {
+  min-width: 34px;
+  text-align: center;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.submit {
+  appearance: none;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 30px;
+  border: 0;
+  border-radius: 4px;
+  background: linear-gradient(100deg, #b0802a, #ecd08a 40%, #c99a3f 70%, #b0802a);
+  color: var(--nv-black);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+
+.submit:hover {
+  filter: brightness(1.08);
+}
+
+.submit:active {
+  transform: scale(0.985);
+}
+
+.submit:disabled {
+  cursor: default;
+  filter: saturate(0.5) brightness(0.8);
+}
+
+.note {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: rgb(251 244 227 / 0.66);
+}
+
+.error {
+  color: #ffb4a6;
+}
+
+.thanks {
+  text-align: center;
+}
+
+.thanksNative {
+  display: block;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--nv-flame);
+}
+
+/* ── 9. Closing ───────────────────────────────────────────────────────── */
+
+.closing {
+  padding-bottom: clamp(80px, 16vw, 140px);
+  text-align: center;
+  background:
+    radial-gradient(ellipse 60% 30% at 50% 32%, rgb(255 179 71 / 0.2), transparent 70%),
+    var(--nv-black);
+}
+
+.diya {
+  display: block;
+  width: 74px;
+  margin: 0 auto 26px;
+}
+
+.diyaFlame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: nvFlicker 2.6s ease-in-out infinite;
+}
+
+@keyframes nvFlicker {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  35% {
+    transform: scale(0.94, 1.08) rotate(2deg);
+  }
+  65% {
+    transform: scale(1.04, 0.95) rotate(-1deg);
+  }
+}
+
+.closingLine {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--nv-brass);
+}
+
+.closingNames {
+  margin: 14px 0 0;
+  font-size: clamp(30px, 9vw, 54px);
+  line-height: 1.15;
+  color: var(--nv-cream);
+}
+
+.closingName {
+  display: inline-block;
+}
+
+.closingDate {
+  margin: 12px 0 0;
+  color: rgb(251 244 227 / 0.72);
+}
+
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 34px;
+}
+
+.shareButton {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid rgb(201 154 63 / 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nv-brass-light);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shareButton:hover,
+.shareButton:focus-visible {
+  background: var(--nv-brass);
+  color: var(--nv-black);
+}
+
+.credit {
+  margin: 44px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(251 244 227 / 0.4);
+}
+
+/* ── Music ────────────────────────────────────────────────────────────── */
+
+.music {
+  position: fixed;
+  z-index: 60;
+  right: 16px;
+  bottom: 16px;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(201 154 63 / 0.7);
+  border-radius: 50%;
+  background: rgb(18 11 6 / 0.82);
+  color: var(--nv-brass-light);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+/* ── Larger screens ───────────────────────────────────────────────────── */
+
+@media (min-width: 760px) {
+  .root {
+    font-size: 18px;
+  }
+
+  .names {
+    font-size: min(
+      clamp(48px, min(7.4vw, 10svh), 108px),
+      calc((100vw - 120px) / (var(--nv-chars-total, 20) * 0.6))
+    );
+  }
+
+  .name {
+    display: inline;
+  }
+
+  .and {
+    display: inline-flex;
+    margin: 0 18px;
+    vertical-align: middle;
+  }
+
+  .niches {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 34px;
+  }
+
+  .niche,
+  .niche:nth-child(even),
+  .niche:nth-child(odd):not(:first-child) {
+    align-self: auto;
+    width: calc((100% - 68px) / 3);
+    margin-top: 0;
+  }
+
+  .niche:nth-child(3n + 2) {
+    margin-top: 64px;
+  }
+
+  .thread {
+    padding-left: 54px;
+  }
+
+  .event::before {
+    left: -54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollCue::after,
+  .diyaFlame {
+    animation: none;
+  }
+}
