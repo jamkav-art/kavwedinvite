@@ -4,7 +4,7 @@
 ### PROJECT OVERVIEW
 - **Product:** Premium digital wedding invitation SaaS
 - **Tech Stack:** Next.js 15 (App Router), TypeScript, Tailwind CSS, Supabase, Razorpay
-- **Pricing:** Fixed ₹699 (no tiers, no add-ons)
+- **Pricing:** Fixed ₹399 (no tiers, no add-ons)
 - **Architecture:** Config-driven templates (1 component tree, 8 visual variations)
 - **Flow:** Stateless order form → Razorpay payment → Database insertion → Live invite URL
 
@@ -50,7 +50,7 @@ types/
 ### CURRENT PRICING MODEL
 ```typescript
 const PRICING = {
-  basePrice: 699,
+  basePrice: 399,
   currency: 'INR',
   features: [
     'Choose from 8 premium templates',
@@ -90,12 +90,12 @@ ADMIN_SECRET=
 1. **Step 1:** Couple names, wedding date, template selection
 2. **Step 2:** Events (Mehendi, Sangeet, Wedding, etc.)
 3. **Step 3:** Media upload (photos, videos, voice, song)
-4. **Step 4:** Review & payment (₹699 fixed price)
+4. **Step 4:** Review & payment (₹399 fixed price)
 
 **Critical:** State persists in Zustand + localStorage until payment success.
 
 ### PAYMENT VERIFICATION FLOW
-User clicks "Pay ₹699"
+User clicks "Pay ₹399"
 ↓
 Frontend creates Razorpay order (/api/razorpay/create)
 ↓
