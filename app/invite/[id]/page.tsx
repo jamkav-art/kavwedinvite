@@ -1,26 +1,30 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { DEFAULT_TEMPLATE, getTemplateBySlug } from "@/lib/templates";
-import type { Event as DbEvent, Media, Order } from "@/types/database.types";
+import type { Event as DbEvent, Media } from "@/types/database.types";
 import type { TemplateConfig } from "@/types/template.types";
 import { APP_URL } from "@/lib/constants";
-import { InvitePageContent } from "./InvitePageContent.client";
+import { InvitePageContent, type InviteOrder } from "./InvitePageContent.client";
 
 type InvitePageProps = {
   params: { id: string };
 };
 
 async function fetchInvite(inviteId: string): Promise<{
-  order: Order;
+  order: InviteOrder;
   events: DbEvent[];
   media: Media[];
 }> {
-  const supabase = await createClient();
+  // Everything returned from here is sent to the guest's browser, so only
+  // display fields are passed on. Never return phone, email or payment fields.
+  const supabase = createAdminClient();
 
   const { data: order, error: orderError } = await supabase
     .from("orders")
-    .select("*")
+    .select(
+      "id, invite_id, couple_name_1, couple_name_2, wedding_date, template_slug, custom_message, status, expires_at",
+    )
     .eq("invite_id", inviteId)
     .maybeSingle();
 
@@ -28,7 +32,7 @@ async function fetchInvite(inviteId: string): Promise<{
     throw new Error(orderError.message);
   }
 
-  if (!order) {
+  if (!order || !["paid", "active"].includes(order.status)) {
     notFound();
   }
 
@@ -56,7 +60,37 @@ async function fetchInvite(inviteId: string): Promise<{
   if (eventsError) throw new Error(eventsError.message);
   if (mediaError) throw new Error(mediaError.message);
 
-  return { order, events: events ?? [], media: media ?? [] };
+  return {
+    order: {
+      invite_id: order.invite_id,
+      couple_name_1: order.couple_name_1,
+      couple_name_2: order.couple_name_2,
+      wedding_date: order.wedding_date,
+      template_slug: order.template_slug,
+      custom_message: order.custom_message,
+    },
+    events: (events ?? []).map((event) => ({
+      id: event.id,
+      order_id: null,
+      event_name: event.event_name,
+      event_date: event.event_date,
+      event_time: event.event_time,
+      venue_name: event.venue_name,
+      venue_address: event.venue_address,
+      venue_city: event.venue_city,
+      venue_map_link: event.venue_map_link,
+      created_at: event.created_at,
+    })),
+    media: (media ?? []).map((item) => ({
+      id: item.id,
+      order_id: null,
+      media_type: item.media_type,
+      file_url: item.file_url,
+      file_name: item.file_name,
+      file_size: null,
+      uploaded_at: item.uploaded_at,
+    })),
+  };
 }
 
 export async function generateMetadata({

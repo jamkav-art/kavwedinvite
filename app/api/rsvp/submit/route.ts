@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase-server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { z } from "zod";
 
 const rsvpSchema = z.object({
@@ -30,16 +30,20 @@ export async function POST(request: Request) {
     }
 
     const data = result.data;
-    const supabase = await createServerClient();
+    const supabase = createAdminClient();
 
     // Validate invite_id exists and is not expired
     const { data: order, error: orderError } = await supabase
       .from("orders")
       .select("status, expires_at")
       .eq("invite_id", data.invite_id)
-      .single();
+      .maybeSingle();
 
-    if (orderError || !order) {
+    if (
+      orderError ||
+      !order ||
+      !["paid", "active"].includes(order.status)
+    ) {
       return NextResponse.json(
         { success: false, error: "Invite not found." },
         { status: 404 },
@@ -54,16 +58,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // Insert into rsvps table using anon client
-    const { data: inserted, error: insertError } = await supabase
-      .from("rsvps")
-      .insert({
-        ...data,
-        message: data.message?.trim() || null,
-        phone_number: data.phone_number?.trim() || null,
-      })
-      .select()
-      .single();
+    const { error: insertError } = await supabase.from("rsvps").insert({
+      ...data,
+      message: data.message?.trim() || null,
+      phone_number: data.phone_number?.trim() || null,
+    });
 
     if (insertError) {
       // 23505 is PostgreSQL unique violation code
@@ -79,7 +78,7 @@ export async function POST(request: Request) {
       throw new Error(insertError.message);
     }
 
-    return NextResponse.json({ success: true, data: inserted });
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error("RSVP Submit Error:", error);
     return NextResponse.json(

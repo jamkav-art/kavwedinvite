@@ -31,8 +31,19 @@ import HeroSectionMinimalist from "@/components/invite/HeroSectionMinimalist";
 import HeroSectionModernSage from "@/components/invite/HeroSectionModernSage";
 import HeroSectionClassicIvory from "@/components/invite/HeroSectionClassicIvory";
 
+/** The only order fields a guest's browser may receive. */
+export type InviteOrder = Pick<
+  Order,
+  | "invite_id"
+  | "couple_name_1"
+  | "couple_name_2"
+  | "wedding_date"
+  | "template_slug"
+  | "custom_message"
+>;
+
 interface InvitePageContentProps {
-  order: Order;
+  order: InviteOrder;
   events: DbEvent[];
   media: Media[];
   template: TemplateConfig;
