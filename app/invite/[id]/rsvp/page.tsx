@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { getTemplateBySlug, DEFAULT_TEMPLATE } from '@/lib/templates'
 import { formatDate } from '@/lib/utils'
 
@@ -12,14 +12,14 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const supabase = await createClient()
+  const supabase = createAdminClient()
   const { data: order } = await supabase
     .from('orders')
-    .select('couple_name_1, couple_name_2')
+    .select('couple_name_1, couple_name_2, status')
     .eq('invite_id', id)
     .maybeSingle()
 
-  if (!order) return { title: 'RSVP Confirmed' }
+  if (!order || !['paid', 'active'].includes(order.status)) return { title: 'RSVP Confirmed' }
   return {
     title: `RSVP — ${order.couple_name_1} & ${order.couple_name_2}`,
     robots: { index: false, follow: false },
@@ -30,14 +30,14 @@ export default async function RSVPConfirmationPage({ params, searchParams }: Pro
   const { id } = await params
   const { name, attending } = await searchParams
 
-  const supabase = await createClient()
+  const supabase = createAdminClient()
   const { data: order } = await supabase
     .from('orders')
-    .select('couple_name_1, couple_name_2, wedding_date, template_slug, invite_id')
+    .select('couple_name_1, couple_name_2, wedding_date, template_slug, invite_id, status')
     .eq('invite_id', id)
     .maybeSingle()
 
-  if (!order) notFound()
+  if (!order || !['paid', 'active'].includes(order.status)) notFound()
 
   const template = getTemplateBySlug(order.template_slug) ?? DEFAULT_TEMPLATE
   const isAttending = attending === 'yes'
