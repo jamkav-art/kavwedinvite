@@ -26,6 +26,12 @@ export interface InviteEvent {
   mapLink?: string;
 }
 
+/** A blessing a guest left with their reply, shown to other guests */
+export interface InviteWish {
+  name: string;
+  message: string;
+}
+
 export interface InviteContent {
   mode: InviteMode;
   /** Present only for live invitations. Needed for RSVP and sharing. */
@@ -42,6 +48,7 @@ export interface InviteContent {
   photos: InvitePhoto[];
   filmUrl?: string;
   events: InviteEvent[];
+  wishes?: InviteWish[];
 }
 
 export interface InviteTemplateProps {

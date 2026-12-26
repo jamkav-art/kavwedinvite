@@ -20,7 +20,7 @@ export const INVITE_TEMPLATES: InviteTemplateMeta[] = [
     category: "kerala-hindu",
     categoryLabel: "Kerala Hindu",
     tagline:
-      "Guests light the five wicks of a brass lamp, and your names appear in its glow.",
+      "Guests light a brass lamp in an old Kerala house, and its light shows your names carved in the wall.",
   },
 ];
 
